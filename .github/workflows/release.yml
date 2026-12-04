@@ -55,20 +55,14 @@ jobs:
           const HEX_COLOR = /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
           const MAX_README_BYTES = 512 * 1024;
           const MAX_THEME_BYTES = 512 * 1024;
-          const REQUIRED_THEMES = ['warm-paper', 'warm-paper-soft'];
+          const REQUIRED_THEMES = ['classic-solid', 'classic-solid-contrast'];
           const REQUIRED_ARCHIVE_ENTRIES = [
-            'block-warm-paper/manifest.json',
-            'block-warm-paper/main.js',
-            'block-warm-paper/README.md',
-            'block-warm-paper/README.en.md',
-            'block-warm-paper/themes/warm-paper.json',
-            'block-warm-paper/themes/warm-paper-soft.json',
-            'block-warm-paper/store/icon.svg',
-            'block-warm-paper/store/hero.svg',
-            'block-warm-paper/assets/card-zh-light.svg',
-            'block-warm-paper/assets/card-zh-dark.svg',
-            'block-warm-paper/assets/card-en-light.svg',
-            'block-warm-paper/assets/card-en-dark.svg',
+            'block-solid-shell/manifest.json',
+            'block-solid-shell/main.js',
+            'block-solid-shell/README.md',
+            'block-solid-shell/README.en.md',
+            'block-solid-shell/themes/classic-solid.json',
+            'block-solid-shell/themes/classic-solid-contrast.json',
           ];
 
           function requireCond(condition, message) {
@@ -351,7 +345,7 @@ jobs:
           }
 
           async function runJsSmokeLocale(entryPath, locale, pluginId, surfaces) {
-            const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `block-warm-paper-${locale}-`));
+            const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `block-solid-shell-${locale}-`));
             try {
               const source = fs.readFileSync(entryPath, 'utf8');
               requireCond(source.includes("'/runtime/block-sdk.js'") || source.includes('"/runtime/block-sdk.js"'), 'entry.js must import /runtime/block-sdk.js');
@@ -376,12 +370,12 @@ jobs:
                     return { ok: true };
                   }
                   if (method === 'host.ui.theme_skin_state') {
-                    return state.themeSkin || { id: 'warm-paper', enabled: true };
+                    return state.themeSkin || { id: 'classic-solid', enabled: true };
                   }
                   if (method === 'host.ui.set_theme_skin') {
                     const id = params.id;
                     const enabled = params.enabled;
-                    if (id !== 'warm-paper' && id !== 'warm-paper-soft') {
+                    if (id !== 'classic-solid' && id !== 'classic-solid-contrast') {
                       throw new Error('invalid theme skin id: ' + id);
                     }
                     if (typeof enabled !== 'boolean') {
@@ -415,8 +409,8 @@ jobs:
               requireCond(init?.ready === true, `${locale}: plugin not ready`);
               const lastInitCall = sdk.state.setThemeSkinCalls.at(-1);
               requireCond(
-                lastInitCall?.id === 'warm-paper' && lastInitCall?.enabled === true,
-                `${locale}: initialize did not enable default warm-paper theme skin`,
+                lastInitCall?.id === 'classic-solid' && lastInitCall?.enabled === true,
+                `${locale}: initialize did not enable default classic-solid theme skin`,
               );
 
               const pages = {};
@@ -429,28 +423,28 @@ jobs:
                 console.log(`${locale} ${surface}: ${count} renders passed`);
               }
 
-              sdk.state.storage.set('config', { preset: 'warm-paper' });
+              sdk.state.storage.set('config', { preset: 'classic-solid' });
               const beforeSwitch = sdk.state.setThemeSkinCalls.length;
               const switched = rpc('plugin.render', {
                 surface: 'settings_page',
-                values: { preset: 'warm-paper-soft' },
+                values: { preset: 'classic-solid-contrast' },
               });
               checkText(switched.page, locale, `${locale} render switch`);
               requireCond(
-                switched?.values?.preset === 'warm-paper-soft',
+                switched?.values?.preset === 'classic-solid-contrast',
                 `${locale}: render switch did not return updated preset value`,
               );
               const storedAfterSwitch = sdk.state.storage.get('config');
               requireCond(
-                storedAfterSwitch?.preset === 'warm-paper-soft',
+                storedAfterSwitch?.preset === 'classic-solid-contrast',
                 `${locale}: render switch did not persist preset to storage`,
               );
               const switchCall = sdk.state.setThemeSkinCalls.at(-1);
               requireCond(
                 sdk.state.setThemeSkinCalls.length === beforeSwitch + 1 &&
-                  switchCall?.id === 'warm-paper-soft' &&
+                  switchCall?.id === 'classic-solid-contrast' &&
                   switchCall?.enabled === true,
-                `${locale}: render switch did not call host.ui.set_theme_skin for warm-paper-soft`,
+                `${locale}: render switch did not call host.ui.set_theme_skin for classic-solid-contrast`,
               );
 
               const beforeReset = sdk.state.setThemeSkinCalls.length;
@@ -463,20 +457,20 @@ jobs:
               requireCond(res?.tone === 'success', `${locale}: reset_default tone must be 'success'`);
               requireCond(Boolean(res?.status), `${locale}: missing action status`);
               requireCond(
-                res?.values?.preset === 'warm-paper',
-                `${locale}: reset_default did not restore warm-paper preset`,
+                res?.values?.preset === 'classic-solid',
+                `${locale}: reset_default did not restore classic-solid preset`,
               );
               const storedAfterReset = sdk.state.storage.get('config');
               requireCond(
-                storedAfterReset?.preset === 'warm-paper',
+                storedAfterReset?.preset === 'classic-solid',
                 `${locale}: reset_default did not save default config`,
               );
               const resetCall = sdk.state.setThemeSkinCalls.at(-1);
               requireCond(
                 sdk.state.setThemeSkinCalls.length === beforeReset + 1 &&
-                  resetCall?.id === 'warm-paper' &&
+                  resetCall?.id === 'classic-solid' &&
                   resetCall?.enabled === true,
-                `${locale}: reset_default did not call host.ui.set_theme_skin for warm-paper`,
+                `${locale}: reset_default did not call host.ui.set_theme_skin for classic-solid`,
               );
               checkText(res.status, locale, `${locale} action.status`);
               checkText(res.page, locale, `${locale} action.page`);
@@ -701,7 +695,7 @@ jobs:
             notesLines.push(`- ${subj} (\`${cSha}\`)`);
           }
           if (notesLines.length === 0) {
-            notesLines.push(`- Initial Warm Paper theme release (\`${headSha.slice(0, 7)}\`)`);
+            notesLines.push(`- Initial Classic Solid theme release (\`${headSha.slice(0, 7)}\`)`);
           }
           fs.writeFileSync('release-notes.md', `## Changes\n\n${notesLines.join('\n')}\n`, 'utf8');
 
