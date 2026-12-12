@@ -4,15 +4,15 @@
   "id": "block-solid-shell",
   "category": "appearance",
   "name": {
-    "zh": "经典实心",
-    "en": "Classic Solid"
+    "zh": "素笺",
+    "en": "Vellum"
   },
   "version": "1.0.0",
   "author": "Block Community",
   "repo": "blockmd-plugins/block-solid-shell",
   "summary": {
-    "zh": "关闭液态玻璃外壳，切回经典实心 Ocean Paper 界面，提供经典实心与高对比实心两套外观，禁用即恢复玻璃",
-    "en": "Disable the Liquid Glass shell and restore the classic solid Ocean Paper interface with Classic Solid and High-Contrast presets"
+    "zh": "去除玻璃效果，用不透明的侧栏、面板和菜单专注书写。可选柔和与高对比两种风格。",
+    "en": "A classic opaque theme with a full-width title bar, solid panels and menus. Choose Soft or High Contrast."
   },
   "entry": {
     "js": "main.js"
@@ -22,8 +22,8 @@
   ],
   "permission_reasons": {
     "ui:appearance": {
-      "zh": "将应用界面切换为经典实心外壳，并在经典实心与高对比实心外观间实时切换",
-      "en": "Switch the app chrome to the classic solid shell and toggle between Classic Solid and High-Contrast presets"
+      "zh": "关闭玻璃效果，并在柔和与高对比两种界面风格之间切换。",
+      "en": "Remove glass effects and switch between Soft and High Contrast."
     }
   },
   "surfaces": [
@@ -34,16 +34,16 @@
       {
         "id": "classic-solid",
         "title": {
-          "zh": "经典实心",
-          "en": "Classic Solid"
+          "zh": "柔和",
+          "en": "Soft"
         },
         "file": "themes/classic-solid.json"
       },
       {
         "id": "classic-solid-contrast",
         "title": {
-          "zh": "高对比实心",
-          "en": "High-Contrast Solid"
+          "zh": "高对比",
+          "en": "High Contrast"
         },
         "file": "themes/classic-solid-contrast.json"
       }

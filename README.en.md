@@ -1,9 +1,10 @@
-# Classic Solid
+# Vellum
 
-Disable Block's default Liquid Glass floating shell and restore the classic solid Ocean Paper interface. Disabling or uninstalling the plugin immediately returns Block to the default Liquid Glass shell.
+Vellum removes glass effects and uses a full-width title bar with an opaque sidebar, AI panel and menus. It follows your light or dark mode.
 
-- **Classic Solid**: Restores the full-width titlebar, solid sidebar, docked inline AI panel, and opaque menus while following your light or dark theme automatically.
-- **High-Contrast Solid**: Builds on Classic Solid with crisper surface separation and stronger hairlines for clearly defined boundaries.
-- **Instant switching**: Changing presets in plugin settings updates the entire window immediately with one-click Reset Default.
+- **Soft** uses subtle dividers for long reading and writing sessions.
+- **High Contrast** makes panel edges easier to see with stronger differences between surfaces.
 
-**Install**: Open Block Settings -> App Store and search **Classic Solid**, or enter `blockmd-plugins/block-solid-shell`.
+Change the contrast in Settings → Vellum. Changes take effect immediately. Choose Restore Defaults to return to Soft.
+
+Search for Vellum in the App Store or install `blockmd-plugins/block-solid-shell` manually.
