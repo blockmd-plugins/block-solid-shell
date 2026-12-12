@@ -66,14 +66,13 @@ jobs:
           const HEX_COLOR = /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
           const MAX_README_BYTES = 512 * 1024;
           const MAX_THEME_BYTES = 512 * 1024;
-          const REQUIRED_THEMES = ['classic-solid', 'classic-solid-contrast'];
+          const REQUIRED_THEMES = ['classic-solid'];
           const REQUIRED_ARCHIVE_ENTRIES = [
             'block-solid-shell/manifest.json',
             'block-solid-shell/main.js',
             'block-solid-shell/README.md',
             'block-solid-shell/README.en.md',
             'block-solid-shell/themes/classic-solid.json',
-            'block-solid-shell/themes/classic-solid-contrast.json',
           ];
 
           function requireCond(condition, message) {
@@ -331,7 +330,7 @@ jobs:
               checkText(page, locale, context);
               const rendered = collectControls(page);
               if (surface === 'settings_page') {
-                requireCond(rendered.length > 0, `${context}: no controls found`);
+                requireCond(rendered.length === 0 && page.cards?.length > 0, `${context}: expected theme details without a preset picker`);
               }
               const state = { ...values };
               for (const [key, current] of rendered) {
@@ -381,12 +380,12 @@ jobs:
                     return { ok: true };
                   }
                   if (method === 'host.ui.theme_skin_state') {
-                    return state.themeSkin || { id: 'classic-solid', enabled: true };
+                    return state.themeSkin || { id: 'classic-solid', enabled: false };
                   }
                   if (method === 'host.ui.set_theme_skin') {
                     const id = params.id;
                     const enabled = params.enabled;
-                    if (id !== 'classic-solid' && id !== 'classic-solid-contrast') {
+                    if (id !== 'classic-solid') {
                       throw new Error('invalid theme skin id: ' + id);
                     }
                     if (typeof enabled !== 'boolean') {
@@ -418,11 +417,7 @@ jobs:
                 notebook_root: path.join(tmpDir, 'notebook'),
               });
               requireCond(init?.ready === true, `${locale}: plugin not ready`);
-              const lastInitCall = sdk.state.setThemeSkinCalls.at(-1);
-              requireCond(
-                lastInitCall?.id === 'classic-solid' && lastInitCall?.enabled === true,
-                `${locale}: initialize did not enable default classic-solid theme skin`,
-              );
+              requireCond(sdk.state.setThemeSkinCalls.length === 0, `${locale}: initialize changed the current theme`);
 
               const pages = {};
               for (const surface of surfaces) {
@@ -434,56 +429,13 @@ jobs:
                 console.log(`${locale} ${surface}: ${count} renders passed`);
               }
 
-              sdk.state.storage.set('config', { preset: 'classic-solid' });
-              const beforeSwitch = sdk.state.setThemeSkinCalls.length;
-              const switched = rpc('plugin.render', {
-                surface: 'settings_page',
-                values: { preset: 'classic-solid-contrast' },
-              });
-              checkText(switched.page, locale, `${locale} render switch`);
-              requireCond(
-                switched?.values?.preset === 'classic-solid-contrast',
-                `${locale}: render switch did not return updated preset value`,
-              );
-              const storedAfterSwitch = sdk.state.storage.get('config');
-              requireCond(
-                storedAfterSwitch?.preset === 'classic-solid-contrast',
-                `${locale}: render switch did not persist preset to storage`,
-              );
-              const switchCall = sdk.state.setThemeSkinCalls.at(-1);
-              requireCond(
-                sdk.state.setThemeSkinCalls.length === beforeSwitch + 1 &&
-                  switchCall?.id === 'classic-solid-contrast' &&
-                  switchCall?.enabled === true,
-                `${locale}: render switch did not call host.ui.set_theme_skin for classic-solid-contrast`,
-              );
-
-              const beforeReset = sdk.state.setThemeSkinCalls.length;
-              const res = rpc('plugin.action', {
-                surface: 'settings_page',
-                action_id: 'reset_default',
-                values: {},
-              });
-              requireCond(res?.ok === true, `${locale}: reset_default failed`);
-              requireCond(res?.tone === 'success', `${locale}: reset_default tone must be 'success'`);
-              requireCond(Boolean(res?.status), `${locale}: missing action status`);
-              requireCond(
-                res?.values?.preset === 'classic-solid',
-                `${locale}: reset_default did not restore classic-solid preset`,
-              );
-              const storedAfterReset = sdk.state.storage.get('config');
-              requireCond(
-                storedAfterReset?.preset === 'classic-solid',
-                `${locale}: reset_default did not save default config`,
-              );
-              const resetCall = sdk.state.setThemeSkinCalls.at(-1);
-              requireCond(
-                sdk.state.setThemeSkinCalls.length === beforeReset + 1 &&
-                  resetCall?.id === 'classic-solid' &&
-                  resetCall?.enabled === true,
-                `${locale}: reset_default did not call host.ui.set_theme_skin for classic-solid`,
-              );
-              checkText(res.status, locale, `${locale} action.status`);
+              requireCond(pages.settings_page.header_actions?.[0]?.id === 'apply', `${locale}: missing Apply action`);
+              requireCond(sdk.state.setThemeSkinCalls.length === 0, `${locale}: render changed the theme`);
+              const res = rpc('plugin.action', { surface: 'settings_page', action_id: 'apply', values: {} });
+              requireCond(res?.ok === true, `${locale}: apply failed`);
+              requireCond(res.page.header_actions.length === 0, `${locale}: active theme still offers Apply`);
+              const applied = sdk.state.setThemeSkinCalls.at(-1);
+              requireCond(sdk.state.setThemeSkinCalls.length === 1 && applied.id === 'classic-solid' && applied.enabled, `${locale}: wrong theme applied`);
               checkText(res.page, locale, `${locale} action.page`);
 
               const unknown = rpc('plugin.action', { surface: 'settings_page', action_id: 'unknown_test', values: {} });
